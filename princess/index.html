@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>プリンセスの舞踏会</title>
+<style>
+*{margin:0;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:#ffe1ed}
+canvas{display:block}
+nav{position:fixed;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:3.8vh}
+button{background:radial-gradient(circle at 44% 28%,white 10%,var(--p) 74%,var(--d));border:3px solid #fff9da;border-radius:50%;width:min(13vh,19vw);aspect-ratio:1;padding:1.6vh;box-shadow:0 0 0 3px #eaa249,0 5px 0 3px #ac5261,0 8px 14px #93266680,inset 0 0 0 3px #fff9;position:relative;cursor:pointer;transition:.22s}
+button:after{content:"✦";color:white;text-shadow:0 0 5px gold;position:absolute;right:4%;top:-8%;font-size:4vh;animation:glow 1.6s infinite alternate}
+button:nth-child(even):after{animation-delay:-1.3s}
+button:active,button.on{transform:translateY(-1vh) scale(1.1);filter:drop-shadow(0 0 10px #fff)}
+svg{width:100%;display:block;filter:drop-shadow(0 2px 1px #93266655);stroke-linejoin:round;stroke-linecap:round}
+@keyframes glow{from{transform:scale(.55)}to{transform:scale(1.25) rotate(35deg)}}
+#loading{position:fixed;inset:35% 38%;font-size:10vh;text-align:center;animation:glow 1s infinite alternate;pointer-events:none}
+</style>
+<div id="loading">👑</div>
+<nav>
+<button aria-label="おじぎ" style="--p:#ffaaba;--d:#ea4180"><svg viewBox="0 0 80 80" stroke="#b86435" stroke-width="3"><path fill="#ffcc43" d="M9 24L26 36 40 14 54 36 71 24 62 59Q40 67 18 59Z"/><path stroke="#fff6a1" d="M19 53Q40 59 61 53"/><path fill="#fa3972" d="M40 53Q20 39 34 36Q38 35 40 39Q44 32 50 38Q55 43 40 53Z"/><g fill="#fff28c"><circle cx="9" cy="23" r="5"/><circle cx="71" cy="23" r="5"/><circle cx="40" cy="13" r="6"/></g></svg></button>
+<button aria-label="ダンス" style="--p:#bda3ff;--d:#7c4fd7"><svg viewBox="0 0 80 80" fill="#9744cd" stroke="#65209e" stroke-width="3"><path d="M23 55V21L65 10V51H58V25L30 32V55Z"/><ellipse cx="19" cy="58" rx="12" ry="10"/><ellipse cx="54" cy="51" rx="12" ry="10"/><path fill="#ffde65" stroke="white" d="M12 8L15 17 23 20 15 23 12 32 9 23 1 20 9 17Z"/></svg></button>
+<button aria-label="パーティー" style="--p:#ffdc76;--d:#ff9342"><svg viewBox="0 0 80 80" stroke-width="4"><path fill="#ff5388" stroke="#ce4165" d="M8 71L24 27 53 55Z"/><path stroke="#ffef82" stroke-width="8" d="M18 49L30 61M23 37L43 56"/><path fill="none" stroke="#864ada" d="M39 35Q33 24 45 20T47 6M51 42Q67 29 73 40"/><path fill="#34c8c4" d="M58 10L62 18 72 19 65 26 66 34 58 30 50 34 52 25 46 19 55 18Z"/><circle fill="#ff5275" cx="24" cy="14" r="5"/><circle fill="#ff5275" cx="65" cy="56" r="5"/></svg></button>
+<button aria-label="きせかえ" style="--p:#8de7f5;--d:#42aedd"><svg viewBox="0 0 80 80" stroke="#be3476" stroke-width="3"><path fill="#ff76b8" d="M29 9Q40 22 51 9Q66 11 67 24L55 30 51 26 49 36Q65 44 73 61Q40 78 7 61Q15 44 31 36L29 26 25 30 13 24Q14 12 29 9Z"/><path stroke="#fff1a1" stroke-width="5" d="M31 34H49M16 58Q40 69 64 58"/><path fill="#fff6bf" d="M40 34L29 28V41L40 35 51 41V28Z"/></svg></button>
+</nav>
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three'
+import {GLTFLoader} from './assets/three/loaders/GLTFLoader.js'
+import {clone} from './assets/three/utils/SkeletonUtils.js'
+import {mergeGeometries} from './assets/three/utils/BufferGeometryUtils.js'
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(39,1,.1,70)
+const renderer=new T.WebGLRenderer({antialias:true})
+document.body.append(renderer.domElement)
+function resize(){
+ camera.aspect=innerWidth/innerHeight
+ camera.position.set(0,3.75,Math.max(9,11.6/camera.aspect))
+ camera.lookAt(0,1.12,0)
+ camera.updateProjectionMatrix()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+ renderer.setSize(innerWidth,innerHeight)
+}
+onresize=resize;resize()
+scene.background=new T.Color(0xffddec)
+scene.add(new T.HemisphereLight(0xfff8fc,0xffd7df,1.85))
+const sun=new T.DirectionalLight(0xfff3df,1.9)
+sun.position.set(-4,7,5);scene.add(sun)
+const pi=Math.PI,tau=2*pi,gold=0xffbb47,cream=0xfff1ce,pink=0xff699e,berry=0xd92968
+const palace=new T.Group()
+scene.add(palace)
+const mats=new Map()
+function mesh(g,c,x,y,z,parent=palace){
+ if(!mats.has(c))mats.set(c,c.isMaterial?c:new T.MeshPhongMaterial({color:c,shininess:40,specular:c===gold?0xffeeab:0x332222}))
+ const m=new T.Mesh(g,mats.get(c));m.position.set(x,y,z);parent.add(m);return m
+}
+function ball(c,x,y,z,w,h=w,d=w,p){const b=mesh(new T.SphereGeometry(1,12,10),c,x,y,z,p);b.scale.set(w,h,d);return b}
+function cyl(c,x,y,z,w,h,r=w){return mesh(new T.CylinderGeometry(r,w,h,32),c,x,y,z)}
+function box(c,x,y,z,w,h,d){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z)}
+function ring(c,x,y,z,r,t){return mesh(new T.TorusGeometry(r,t,8,64),c,x,y,z)}
+const heart=new T.Shape()
+heart.moveTo(0,-.95);heart.bezierCurveTo(-2,.45,-.5,1.4,0,.55);heart.bezierCurveTo(.5,1.4,2,.45,0,-.95)
+const jewel=new T.ExtrudeGeometry(heart,{depth:.16,bevelThickness:.08,bevelSize:.07,bevelSegments:2})
+function gem(x,y,z,r){
+ mesh(jewel,gold,x,y,z).scale.setScalar(r)
+ mesh(jewel,berry,x,y,z+r*.15).scale.setScalar(r*.79)
+ ball(0xffe8eb,x-r*.37,y+r*.4,z+r*.37,r*.13)
+}
+function texture(w,h,draw){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+ draw(canvas.getContext('2d'),w,h)
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ return tex
+}
+const marble=texture(2048,2048,(c,w)=>{
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+ c.fillStyle=(i+j)%2?'#ffe4ef':'#fff6eb';c.fillRect(i*128,j*128,128,128)
+ c.strokeStyle='#edbb93';c.strokeRect(i*128,j*128,128,128)
+ }
+ c.translate(w/2,w/2)
+ function circle(r,color,s){c.strokeStyle=color;c.lineWidth=s;c.beginPath();c.arc(0,0,r,0,tau);c.stroke()}
+ for(let r of [490,465,420,355,230,115,95]){circle(r,'#d99044',8);circle(r,'#ffe592',4)}
+ for(let i=0;i<32;i++){
+ c.rotate(pi/16)
+ circleDot(444,0,8,'#ff9fbb')
+ c.strokeStyle='#e7ac53';c.lineWidth=4;c.beginPath();c.ellipse(386,0,30,34,0,0,tau);c.stroke()
+ if(i%2)continue
+ c.beginPath();c.moveTo(96,0);c.bezierCurveTo(230,-100,295,-30,348,0);c.bezierCurveTo(295,30,230,100,96,0);c.fillStyle='#ffc5d990';c.fill();c.stroke()
+ circleDot(291,0,13,'#ff8aae')
+ }
+ function circleDot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+})
+mesh(new T.PlaneGeometry(20,20),new T.MeshBasicMaterial({map:marble}),0,0,0).rotation.x=-pi/2
+box(0xffbcd4,0,3,-6.3,24,6,.3)
+const sky=texture(384,640,(c,w,h)=>{
+ const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#64baff');g.addColorStop(.65,'#ffeaf2');g.addColorStop(1,'#ff9bc4');c.fillStyle=g;c.fillRect(0,0,w,h)
+ for(let i=0;i<90;i++){c.fillStyle=i<60?'#ffffff55':'#fffbcb99';c.beginPath();c.arc(Math.random()*w,(i<60?270:510)+Math.random()*140,Math.random()*52,0,tau);c.fill()}
+})
+const glass=new T.MeshBasicMaterial({map:sky})
+function rose(x,y,z,r){
+ for(let i=0;i<5;i++)ball(i%2?pink:berry,x+r*.56*Math.cos(i*tau/5),y+r*.56*Math.sin(i*tau/5),z,r*.62)
+ ball(0xffb0bf,x,y,z+r*.5,r*.52)
+}
+for(let s of [-1,1]){
+ for(let k=0;k<3;k++){
+ const x=s*(3.05+3.2*k)
+ box(glass,x,2,-6,2.75,3.4,.1)
+ ball(glass,x,3.67,-6,1.38,1.38,.08)
+ ring(gold,x,3.68,-5.92,1.39,.061)
+ for(let j=-2;j<=2;j++)box(gold,x+j*.68,2.05,-5.87,.04,3.55,.06)
+ for(let y of [.6,1.55,2.6,3.66])box(gold,x,y,-5.88,2.78,.045,.06)
+ for(let j of [-1,1])ring(gold,x+j*.5,4,-5.87,.48,.035)
+ gem(x,3.72,-5.78,.23)
+ }
+ for(let [x,z] of [[1.65,-5.5],[4.65,-5.5],[6,-3],[5.85,-.35],[6,2.4]]){
+ x*=s
+ cyl(0xffe6e4,x,2.75,z,.33,5.5,.29)
+ for(let [y,r,h,c] of [[.18,.51,.36,cream],[.39,.53,.1,gold],[.53,.42,.18,cream],[.65,.4,.07,gold],[3.86,.36,.1,gold],[4.06,.37,.3,cream],[4.25,.46,.12,gold],[4.42,.55,.22,cream]])cyl(c,x,y,z,r,h)
+ for(let i=0;i<8;i++){let a=i*pi/4;rose(x+.34*Math.sin(a),1.55+i*.13,z+.34*Math.cos(a),.129)}
+ gem(x,3.95,z+.43,.26)
+ }
+ for(let i=0;i<8;i++){
+ const x=s*(.23+i*.17)
+ ball(i%2?pink:0xff98b8,x,2.46,-5.65,.25,2.15,.22).rotation.z=s*.11
+ }
+ for(let i=0;i<10;i++){
+ const u=i/9
+ ball(gold,s*1.5*u,4.38-.73*Math.sin(u*2),-5.28,.11)
+ }
+}
+for(let i=0;i<3;i++){
+ cyl(cream,0,.09+i*.17,-4.8,2.3-i*.26,.17)
+ cyl(gold,0,.17+i*.17,-4.8,2.31-i*.26,.035)
+ box(berry,0,.105+i*.17,-3.85,1.6,.19,2.8-i*.52)
+}
+ball(gold,0,1.76,-4.98,.87,1.19,.24)
+ball(berry,0,1.76,-4.86,.79,1.1,.23)
+for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)ball(gold,i*.23,1.65+j*.32,-4.63,.044)
+ball(pink,0,1.1,-4.43,.85,.24,.6)
+for(let s of [-1,1]){
+ for(let z of [-4.77,-4.06])cyl(gold,s*.72,1,z,.093,1)
+ ball(gold,s*.72,1.47,-4.4,.14,.14,.56)
+}
+gem(0,3.14,-4.87,.39)
+const glow=new T.MeshBasicMaterial({color:0xfff7bd})
+for(let i=0;i<12;i++){
+ let a=i*pi/6,x=Math.cos(a),z=Math.sin(a)-2
+ cyl(gold,x,3.87,z,.075,.45)
+ ball(glow,x,4.15,z,.08,.19,.08)
+ ball(cream,x,3.55,z,.072,.18,.072)
+ for(let j=0;j<7;j++)ball(gold,x*j/7,3.76-.18*Math.sin(j*pi/7),-2+(z+2)*j/7,.085)
+}
+cyl(gold,0,4.6,-2,.12,1.6)
+ball(gold,0,3.65,-2,.51,.26,.51)
+gem(0,3.35,-1.94,.25)
+// Batch static ornaments by material.
+for(const mat of mats.values()){
+ const pieces=palace.children.filter(m=>m.material===mat)
+ if(pieces.length<2)continue
+ const g=mergeGeometries(pieces.map(m=>{m.updateMatrix();return (m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix)}))
+ palace.remove(...pieces);palace.add(new T.Mesh(g,mat))
+}
+const loader=new GLTFLoader()
+const [girl,boy]=await Promise.all(['princess','prince'].map(async name=>{
+ const model=await loader.loadAsync('assets/'+name+'_anim.glb')
+ console.log(name,model.animations.map(a=>a.name+' '+a.duration.toFixed(2)).join(', '))
+ return model
+}))
+const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(128,128,c=>{
+ let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#72234688');g.addColorStop(1,'#87204600');c.fillStyle=g;c.fillRect(0,0,128,128)
+})})
+const actors=[]
+function actor(model,x,z,height,hue=0){
+ const body=clone(model.scene),root=new T.Group(),mixer=new T.AnimationMixer(body)
+ const actions=Object.fromEntries(model.animations.map(a=>[a.name,mixer.clipAction(a)]))
+ const tint={value:hue}
+ body.traverse(m=>{
+ if(!m.isMesh)return
+ m.frustumCulled=false
+ const mat=m.material=new T.MeshBasicMaterial({map:m.material.map})
+ mat.onBeforeCompile=shader=>{
+ shader.uniforms.tint=tint
+ shader.fragmentShader='uniform float tint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ vec3 col=diffuseColor.rgb;
+ float mask=smoothstep(.025,.15,col.r-col.g)*smoothstep(.0,.085,col.b-col.g);
+ if(tint>0.0){
+ float h=tint>4.0?gl_FragCoord.y*.007:tint;
+ vec3 dye=.53+.47*cos(6.28318*(h+vec3(0.,.666,.333)));
+ diffuseColor.rgb=mix(col,col.g*.8+(col.r-col.g*.8)*dye,mask);
+ }`)
+ }
+ })
+ actions.idle.play();mixer.update(0);body.updateMatrixWorld(true)
+ const bounds=new T.Box3().setFromObject(body,true),size=bounds.getSize(new T.Vector3())
+ 
+ const scale=height/size.y
+ body.rotation.y-=pi/2
+ body.scale.multiplyScalar(scale);body.position.y-=bounds.min.y*scale
+ root.add(body);root.position.set(x,0,z);scene.add(root)
+ mesh(new T.PlaneGeometry(height*.84,height*.47),shadow,0,.014,0,root).rotation.x=-pi/2
+ const a={root,mixer,actions,tint,current:actions.idle,play(name){
+ let next=actions[name]
+ if(this.current!==next){this.current.fadeOut(.2);next.reset().fadeIn(.2).play();this.current=next}
+ else if(name==='bow')next.reset()
+ }}
+ actors.push(a);return a
+}
+const princess=actor(girl,-1,.65,2.78),prince=actor(boy,1.15,.32,2.7)
+for(const s of [-1,1]){
+ actor(girl,s*3.6,-1.3,1.82,s<0?.53:.78)
+ actor(boy,s*2.9,-3.1,1.63)
+}
+const buttons=[...document.querySelectorAll('button')]
+let mode='idle',elapsed=0,t=0,color=0,goal=new T.Vector3(),startX,startZ
+const p=princess.root,q=prince.root
+const setMode=next=>{
+ mode=document.body.dataset.mode=next;elapsed=0
+ startX=p.position.x;startZ=p.position.z
+ buttons.forEach((b,i)=>b.classList.toggle('on',['bow','dance','party','dress'][i]===next))
+ princess.play(({dance:'dance_02',party:'dance_02',dress:'idle'})[next]||next)
+ prince.play(({bow:'bow',dance:'dance_02',party:'dance_02'})[next]||'idle')
+ actors.slice(2).forEach(a=>a.play(next==='party'?'clap':'idle'))
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ if(i===3){
+ color=(color+1)%5;document.body.dataset.dress=color
+ princess.tint.value=[0,.54,.77,.14,5][color]
+ }
+ setMode(['bow','dance','party','dress'][i])
+})
+const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
+renderer.domElement.onpointerdown=e=>{
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+ if(!ray.ray.intersectPlane(floor,goal))goal.set(0,0,-2)
+ goal.z=T.MathUtils.clamp(goal.z,-2,1.85)
+ const limit=Math.min(4.2,(9-goal.z)*camera.aspect*.31-.52)
+ goal.x=T.MathUtils.clamp(goal.x,-limit,limit)
+ if(goal.distanceTo(q.position)<1.25)goal.x=q.position.x+(goal.x<q.position.x?-1.3:1.3)
+ setMode('walk')
+}
+const marker=ring(gold,0,.03,0,.38,.035);marker.rotation.x=-pi/2
+const particles=[]
+for(let i=0;i<120;i++){
+ const g=i<40?new T.OctahedronGeometry(.055):i%4?new T.PlaneGeometry(.08,.15):new T.ShapeGeometry(heart)
+ let m=mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,color:i<40?0xfffbee:[0xff4a89,0xffbf20,0x88f4ff,0xc573ff][i%4]}),0,0,0,scene)
+ particles.push(m)
+}
+function turn(m,angle,dt){m.rotation.y+=Math.atan2(Math.sin(angle-m.rotation.y),Math.cos(angle-m.rotation.y))*Math.min(1,dt*10)}
+const clock=new T.Clock()
+function frame(){
+ const dt=Math.min(.1,clock.getDelta());t+=dt;elapsed+=dt
+ const party=mode==='party',dance=mode==='dance'
+ if(mode==='walk'){
+ const dir=goal.clone().sub(p.position)
+ p.position.addScaledVector(dir.normalize(),Math.min(2.35*dt,p.position.distanceTo(goal)))
+ turn(p,Math.atan2(dir.x,dir.z),dt)
+ if(p.position.distanceTo(goal)<.02)setMode('idle')
+ }else if(dance){
+ const a=elapsed*pi/4,u=Math.min(1,elapsed*1.8)
+ p.position.set(T.MathUtils.lerp(startX,-1.14*Math.cos(a),u),0,T.MathUtils.lerp(startZ,.32+1.14*Math.sin(a),u))
+ q.position.set(1.14*Math.cos(a),0,.32-1.14*Math.sin(a))
+ turn(p,pi/2+a,dt);turn(q,a-pi/2,dt)
+ }else{
+ turn(p,mode==='dress'?tau*elapsed/1.46:.12,dt)
+ turn(q,-.2,dt)
+ }
+ if(!dance)q.position.lerp(new T.Vector3(1.15,0,.32),Math.min(1,dt*5))
+ if(elapsed>({bow:princess.actions.bow.getClip().duration,party:12,dance:8,dress:1.55}[mode]||Infinity))setMode('idle')
+ actors.forEach(({root,mixer},i)=>{
+ mixer.update(dt)
+ if(i>1){root.rotation.y=-Math.sign(root.position.x)*.63;root.rotation.z=Math.sin(t*(party?5:1.7)+i)*(party?.1:.04);root.position.y=party?.13*Math.abs(Math.sin(t*5)):0}
+ })
+ marker.visible=mode==='walk';marker.position.set(goal.x,.03,goal.z)
+ particles.forEach((m,i)=>{
+ if(i<40){
+ let r=.4+.6*Math.sin(t*3+i*13)
+ m.scale.set(r,2*r,r)
+ m.position.set(Math.sin(i*33+t*.31)*(dance?2:5),.3+(i*.63+t*.32)%3.8,Math.cos(i*13+t*.4)*2)
+ }else{
+ m.visible=party||dance&&i%4===0||mode==='dress'&&i%4===0
+ m.scale.setScalar(i%4?1:.095)
+ m.position.set((mode==='dress'?p.position.x:0)+Math.sin(i*21+t*.6)*(party?5:1.8),5-(t*1.7+i*17.3)%5,Math.cos(i*7)*2)
+ m.rotation.set(0,i%4?t*4+i:0,i%4?t*3:Math.sin(t+i)*.5)
+ }
+ })
+ glow.color.setRGB(1,.86+.13*Math.sin(4*t),.45+.28*Math.sin(t*4))
+ renderer.render(scene,camera);requestAnimationFrame(frame)
+}
+setMode('idle');document.querySelector('#loading').remove();frame()
+</script>
+</html>
