@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>プリンセスの舞踏会</title>
+<style>
+*{margin:0;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:#ffe1ed}
+canvas{display:block}
+nav{position:fixed;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:3.8vh}
+button{background:radial-gradient(circle at 44% 28%,white 10%,var(--p) 74%,var(--d));border:3px solid #fff9da;border-radius:50%;width:min(13vh,19vw);aspect-ratio:1;padding:1.6vh;box-shadow:0 0 0 3px #eaa249,0 5px 0 3px #ac5261,0 8px 14px #93266680,inset 0 0 0 3px #fff9;position:relative;cursor:pointer;transition:.22s}
+button:after{content:"✦";color:white;text-shadow:0 0 5px gold;position:absolute;right:4%;top:-8%;font-size:4vh;animation:glow 1.6s infinite alternate}
+button:nth-child(even):after{animation-delay:-1.3s}
+button:active,button.on{transform:translateY(-1vh) scale(1.1);filter:drop-shadow(0 0 10px #fff)}
+svg{width:100%;display:block;filter:drop-shadow(0 2px 1px #93266655);stroke-linejoin:round;stroke-linecap:round}
+@keyframes glow{from{transform:scale(.55)}to{transform:scale(1.25) rotate(35deg)}}
+#loading{position:fixed;inset:35% 38%;font-size:10vh;text-align:center;animation:glow 1s infinite alternate;pointer-events:none}
+</style>
+<div id="loading">👑</div>
+<nav>
+<button aria-label="おじぎ" style="--p:#ffaaba;--d:#ea4180"><svg viewBox="0 0 80 80" stroke="#b86435" stroke-width="3"><path fill="#ffcc43" d="M9 24L26 36 40 14 54 36 71 24 62 59Q40 67 18 59Z"/><path stroke="#fff6a1" d="M19 53Q40 59 61 53"/><path fill="#fa3972" d="M40 53Q20 39 34 36Q38 35 40 39Q44 32 50 38Q55 43 40 53Z"/><g fill="#fff28c"><circle cx="9" cy="23" r="5"/><circle cx="71" cy="23" r="5"/><circle cx="40" cy="13" r="6"/></g></svg></button>
+<button aria-label="ダンス" style="--p:#bda3ff;--d:#7c4fd7"><svg viewBox="0 0 80 80" fill="#9744cd" stroke="#65209e" stroke-width="3"><path d="M23 55V21L65 10V51H58V25L30 32V55Z"/><ellipse cx="19" cy="58" rx="12" ry="10"/><ellipse cx="54" cy="51" rx="12" ry="10"/><path fill="#ffde65" stroke="white" d="M12 8L15 17 23 20 15 23 12 32 9 23 1 20 9 17Z"/></svg></button>
+<button aria-label="パーティー" style="--p:#ffdc76;--d:#ff9342"><svg viewBox="0 0 80 80" stroke-width="4"><path fill="#ff5388" stroke="#ce4165" d="M8 71L24 27 53 55Z"/><path stroke="#ffef82" stroke-width="8" d="M18 49L30 61M23 37L43 56"/><path fill="none" stroke="#864ada" d="M39 35Q33 24 45 20T47 6M51 42Q67 29 73 40"/><path fill="#34c8c4" d="M58 10L62 18 72 19 65 26 66 34 58 30 50 34 52 25 46 19 55 18Z"/><circle fill="#ff5275" cx="24" cy="14" r="5"/><circle fill="#ff5275" cx="65" cy="56" r="5"/></svg></button>
+<button aria-label="きせかえ" style="--p:#8de7f5;--d:#42aedd"><svg viewBox="0 0 80 80" stroke="#be3476" stroke-width="3"><path fill="#ff76b8" d="M29 9Q40 22 51 9Q66 11 67 24L55 30 51 26 49 36Q65 44 73 61Q40 78 7 61Q15 44 31 36L29 26 25 30 13 24Q14 12 29 9Z"/><path stroke="#fff1a1" stroke-width="5" d="M31 34H49M16 58Q40 69 64 58"/><path fill="#fff6bf" d="M40 34L29 28V41L40 35 51 41V28Z"/></svg></button>
+</nav>
+<canvas style="width:100vw;height:100vh"></canvas>
+<script>
+const canvas=document.querySelector('canvas'),buttons=[...document.querySelectorAll('button')]
+let audio,track
+function music(i){
+ audio??=new (window.AudioContext||window.webkitAudioContext)()
+ audio.resume()
+ if(track)track.disconnect()
+ track=audio.createGain();track.connect(audio.destination)
+ const notes=[[4,0],[0,4,7,12,7,4,2,5,9,14,9,5],[0,7,12,16,12,7],[7,12,16,19],[12]][i]
+ for(let j=0;j<([2,36,60,4,1][i]);j++){
+  const t=audio.currentTime+j*[.25,.22,.19,.09,.1][i],o=audio.createOscillator(),g=audio.createGain()
+  o.frequency.value=392*2**(notes[j%notes.length]/12)
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.65)
+  o.connect(g).connect(track);o.start(t);o.stop(t+.7)
+ }
+}
+var Module={canvas,async onRuntimeInitialized(){
+ try{
+ for(const [i,name] of ['princess','prince'].entries()){
+ const r=await fetch('assets/'+name+'_anim.glb')
+ if(!r.ok)throw Error(name)
+ const data=new Uint8Array(await r.arrayBuffer()),p=Module._allocate(data.length)
+ Module.HEAPU8.set(data,p);Module._model(i,p,data.length)
+ }
+ Module._start()
+ buttons.forEach((b,i)=>b.onclick=()=>{Module._action(i+1);music(i)})
+ canvas.onpointerdown=e=>{Module._walk(e.clientX/innerWidth,e.clientY/innerHeight);music(4)}
+ document.querySelector('#loading').remove()
+ }catch(e){document.querySelector('#loading').textContent='⚠️';throw e}
+}}
+</script><script src="game.js"></script></html>
