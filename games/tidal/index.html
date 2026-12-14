@@ -1902,7 +1902,7 @@ window.createRender=function createRender(canvas,models){
       if(mouseButtons&1&&!(e.buttons&1)){action('attack',false,'mouse');mouseButtons&=~1;}
     });
     window.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse'){held.delete('mouse');mouseButtons=0;}});
-    window.addEventListener('blur',()=>{clear();pause();});
+    window.addEventListener('blur',()=>{clear();});
     window.addEventListener('pagehide',()=>{clear();pause();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();pause();}});
   }
