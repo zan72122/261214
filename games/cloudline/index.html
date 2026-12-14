@@ -4552,7 +4552,7 @@ function launch(){
    last=performance.now();acc=0;input.clear();
    audio?.visibility?.(document.hidden);adaptive.reframe();sizing=null;resizePending=true;
  });
- addEventListener('blur',()=>{input.clear();pause();});
+ addEventListener('blur',()=>{input.clear();});
  addEventListener('gamepaddisconnected',()=>{haptic.stop();lastHapticScan=-Infinity;lastIntent=performance.now();});
  function viewportChanged(){
    const w=c.clientWidth,h=c.clientHeight;
