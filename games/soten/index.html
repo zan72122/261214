@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#06182c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>霜天一閃　氷冠の巨鳥</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="ray" d="M0 0V-28M-7-21L0-14L7-21M-5-25L0-20L5-25M0-13L-5-8L0-3L5-8Z"/>
+    <symbol viewBox="0 0 64 64" id="flake">
+      <g transform="translate(32 32)" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round">
+        <use href="#ray"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/>
+        <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/>
+      </g>
+    </symbol>
+    <symbol viewBox="0 0 120 80" id="crest">
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M60 3L70 27L60 54L50 27Z M60 3V74 M56 38L60 64L64 38 M32 23L25 13L37 17 M88 23L95 13L83 17"/>
+        <path d="M10 16Q14 45 60 71Q106 45 110 16 M18 25Q31 49 52 56 M102 25Q89 49 68 56"/>
+      </g>
+      <path fill="currentColor" d="M60 9L67 27L60 45ZM0 15Q31 18 48 40L29 31L54 55Q28 44 21 29L31 34ZM120 15Q89 18 72 40L91 31L66 55Q92 44 99 29L89 34ZM56 73L60 69L64 73L60 77Z"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="spear">
+      <path fill="currentColor" d="M59 4L50 31L33 35L29 31L34 15ZM55 9L34 30L47 27Z" fill-rule="evenodd"/>
+      <path d="M30 33L7 56M34 38L15 57M18 36L26 38L26 46M27 22L27 33L41 37M14 46L18 50" stroke="currentColor" stroke-width="2.7" fill="none"/>
+      <path d="M21 40Q16 39 5 46Q9 39 18 37ZM24 45L17 59L27 50Z" fill="currentColor"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="i-evade">
+      <path fill="currentColor" d="M6 49Q26 48 30 25L14 35Q25 21 54 9Q53 20 46 27L54 24Q48 39 32 41L40 42Q28 54 6 53ZM24 46L40 34L50 14L36 32Z" fill-rule="evenodd"/>
+      <path d="M5 41L18 36M3 30L24 20M18 57L33 54" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="i-dash">
+      <path fill="currentColor" d="M4 25L57 7L39 60L33 35ZM21 25L35 30L50 14ZM4 50L27 36L12 54ZM16 58L29 43L25 55Z" fill-rule="evenodd"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="pierce">
+      <path d="M4 13L24 28L30 48L12 35L22 38ZM60 13L40 28L34 48L52 35L42 38ZM32 1L39 22L32 43L25 22ZM32 8V34L36 21Z" fill="currentColor" fill-rule="evenodd"/>
+      <path d="M9 22Q0 48 32 53Q64 48 55 22M32 37V62" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="i-heal">
+      <path d="M32 4L43 17L40 22L50 31L46 52L32 59L18 52L14 31L24 22L21 17ZM20 30H44M19 49H45M21 18H43" stroke="currentColor" fill="none" stroke-width="2.8"/>
+      <path d="M32 26L36 36L44 40L36 43L32 54L28 43L20 40L28 36Z" fill="currentColor"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="sound">
+      <path d="M8 25H17L32 13V51L17 39H8Z" fill="currentColor"/>
+      <path d="M40 22Q50 32 40 42M47 15Q64 32 47 49" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="mute">
+      <path d="M8 25H17L32 13V51L17 39H8Z" fill="currentColor"/>
+      <path d="M41 24L57 40M41 40L57 24" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="book">
+      <path d="M5 13Q19 10 32 19Q45 10 59 13V49Q45 46 32 55Q19 46 5 49ZM32 19V55M12 24L25 27M12 32L25 35M39 27L52 24M39 35L52 32" stroke="currentColor" stroke-width="3" fill="none"/>
+    </symbol>
+    <symbol viewBox="0 0 64 64" id="pause"><path d="M16 13H26V51H16ZM38 13H48V51H38Z" fill="currentColor"/></symbol>
+    <symbol viewBox="0 0 64 64" id="time"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="3"/><path fill="none" stroke="currentColor" stroke-width="3.6" d="M32 14V32L44 39"/></symbol>
+  </defs>
+</svg>
+<main id="game" data-mode="title" aria-label="霜天一閃">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div id="vignette"></div>
+  <div id="hurt"></div><div id="flash"></div>
+  <section id="title" class="page">
+    <div class="cover"></div>
+    <div class="flurries"></div>
+    <div class="masthead">
+      <div class="titleMark"><svg><use href="#crest"/></svg></div>
+      <h1>霜天一閃</h1>
+      <div class="roman">SŌTEN &nbsp; ISSEN</div>
+      <div class="chapter"><span>氷冠の巨鳥</span></div>
+    </div>
+    <div class="mainMenu">
+      <button class="primary" data-input="start" disabled><span>狩りを始める</span></button>
+      <button class="subtle" data-input="guide"><svg><use href="#book"/></svg>操作指南</button>
+      <div id="titleBest"></div>
+    </div>
+    <small class="version">Ver. 1.0</small>
+    <button class="round sound" data-input="sound" aria-label="音を切り替える"><svg><use href="#sound"/></svg></button>
+  </section>
+  <section id="hud" class="page">
+    <div class="hunter">
+      <div class="lifeCrest"><svg><use href="#flake"/></svg></div>
+      <div class="vitals">
+        <div class="hunterName"><span>狩人</span><span id="healthText"></span></div>
+        <div class="gauge"><i id="hp"></i></div>
+        <div class="energy"><span>氷華</span><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="enemy">
+      <div class="bossName"><span id="epithet">氷冠の巨鳥</span>天霜</div>
+      <div class="hpFrame"><div class="gauge"><i id="bossGhost"></i><i id="bossHp"></i></div></div>
+      <div class="balance"><span id="poiseLabel">体勢</span><div class="gauge"><i id="poise"></i></div><span id="opening"></span></div>
+    </div>
+    <div class="timePanel"><svg><use href="#time"/></svg><span id="timer"></span>
+      <button class="round" data-input="pause" aria-label="一時停止"><svg><use href="#pause"/></svg></button>
+    </div>
+    <div id="combo"></div>
+    <div id="target"></div>
+    <div id="worldLabels"></div>
+    <div id="telegraph"></div>
+    <div id="callout"><strong></strong><small></small></div>
+    <div id="hint"></div>
+    <div id="charge"><i id="chargeFill"></i></div>
+    <div class="inputs">
+      <button id="stick" data-input="stick" aria-label="移動">
+        <i></i>
+        <svg viewBox="0 0 176 176" aria-hidden="true" fill="currentColor">
+          <path d="M76 19l12-10 12 10-12-4z M76 157l12 10 12-10-12 4z M19 76L9 88l10 12-4-12z M157 76l10 12-10 12 4-12z"/>
+          <path d="M38 38l5 5m90 90 5 5M38 138l5-5m90-90 5-5" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span></span>
+      </button>
+      <div class="actions">
+        <button class="action" id="counter" data-input="counter" aria-label="大反撃・天穿ち">
+          <svg><use href="#pierce"/></svg><span>天穿ち</span><small id="counterCount"></small>
+          <i class="seal" aria-hidden="true"><i></i><i></i><i></i></i>
+        </button>
+        <button class="action" id="heal" data-input="heal" aria-label="回復・雪灯">
+          <svg><use href="#i-heal"/></svg><span id="healLabel">回復</span><small id="healCount"></small>
+        </button>
+        <button class="action" id="dash" data-input="dash">
+          <svg><use href="#i-dash"/></svg><span>突進</span>
+        </button>
+        <button class="action" id="evade" data-input="evade">
+          <svg><use href="#i-evade"/></svg><span>回避</span>
+        </button>
+        <button class="action" id="attack" data-input="attack">
+          <svg><use href="#spear"/></svg><span id="attackLabel">攻撃</span><small id="lampBonus"></small>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="page" id="result">
+    <div class="record">
+      <svg class="resultCrest"><use href="#crest"/></svg>
+      <h2 id="outcome"></h2>
+      <div id="resultSub" class="chapter"></div>
+      <dl>
+        <div><dt id="timeLabel">討伐時間</dt><dd id="finalTime"></dd></div>
+        <div><dt>最長連斬</dt><dd id="finalChain"></dd></div>
+        <div><dt>見切り回数</dt><dd id="finalInsight"></dd></div>
+        <div><dt>被弾数</dt><dd id="finalHits"></dd></div>
+        <div><dt>自己最速</dt><dd id="best"></dd></div>
+      </dl>
+      <button class="primary" data-input="retry"><span>再戦</span></button>
+      <button class="subtle" data-input="home">タイトルへ</button>
+    </div>
+  </section>
+  <div id="pausePanel" class="modal" hidden>
+    <div class="dialog">
+      <svg class="resultCrest"><use href="#crest"/></svg>
+      <h2>一時停止</h2>
+      <button class="primary" data-input="resume"><span>戦いに戻る</span></button>
+      <button class="subtle" data-input="pauseGuide"><svg><use href="#book"/></svg>操作指南</button>
+      <button class="subtle" data-input="pauseSound">音を切る</button>
+      <button class="subtle" data-input="leave">タイトルへ戻る</button>
+    </div>
+  </div>
+  <div id="guide" class="modal" hidden>
+    <div class="dialog">
+      <h2>操作指南</h2>
+      <p class="lead">輪が重なる瞬間に回避。見切りを三度決め、天霜を貫け。</p>
+      <div class="lessons">
+        <div><svg><use href="#flake"/></svg><p><b>移動</b>左のスティックで移動。視点と狙いは自動で天霜を追う。</p></div>
+        <div><svg><use href="#spear"/></svg><p><b>攻撃</b>連打で三連突き。長押しで光ったら離して溜め突き。地上は脚、低空は翼を狙う。</p></div>
+        <div><svg><use href="#i-evade"/></svg><p><b>回避・見切り</b>光の輪が重なった時に回避すると氷華が一つ灯る。移動しながら回避方向を選べる。</p></div>
+        <div><svg><use href="#pierce"/></svg><p><b>大反撃・天穿ち</b>氷華三つで放てる一閃。天霜の体勢を崩したら、攻撃ボタンで胸元へ追撃。</p></div>
+        <div><svg><use href="#i-dash"/></svg><p><b>突進</b>離れた天霜に素早く踏み込む。16連斬から次の一撃の威力が上がる。最大14％増。</p></div>
+        <div><svg><use href="#i-heal"/></svg><p><b>回復・雪灯</b>一戦三回。最初の二回は最大90回復し、最後は全快。二回目からは残光で攻撃力が25%上がる。</p></div>
+      </div>
+      <button class="primary" data-input="guideClose"><span>戻る</span></button>
+    </div>
+  </div>
+  <div id="noticePanel" class="modal" hidden></div>
+  <div id="orientation"><svg><use href="#flake"/></svg>画面を横向きにしてください</div>
+</main>
+<script src="src/lab.js"></script>
+<script src="src/pilot.js"></script>
+<script src="src/vendor/three.min.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/forms.js"></script>
+<script src="src/actors.js"></script>
+<script src="src/lake.js"></script>
+<script src="src/effects.js"></script>
+<script src="src/raster.wasm.js"></script>
+<script src="src/raster.js"></script>
+<script src="src/view.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
